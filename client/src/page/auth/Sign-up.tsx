@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -28,6 +28,8 @@ import { Loader } from "lucide-react";
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnUrl = searchParams.get("returnUrl");
 
   const { mutate, isPending } = useMutation({
     mutationFn: registerMutationFn,
@@ -57,7 +59,9 @@ const SignUp = () => {
     if (isPending) return;
     mutate(values, {
       onSuccess: () => {
-        navigate("/");
+        navigate(
+          returnUrl ? `/?returnUrl=${encodeURIComponent(returnUrl)}` : "/"
+        );
       },
       onError: (error) => {
         console.log(error);

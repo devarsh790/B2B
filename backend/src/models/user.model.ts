@@ -1,11 +1,13 @@
 import mongoose, { Document, Schema } from "mongoose";
 import { compareValue, hashValue } from "../utils/bcrypt";
+import { SystemRoles, SystemRoleType } from "../enums/role.enum";
 
 export interface UserDocument extends Document {
   name: string;
   email: string;
   password?: string;
   profilePicture: string | null;
+  systemRole: SystemRoleType;
   isActive: boolean;
   lastLogin: Date | null;
   createdAt: Date;
@@ -37,6 +39,11 @@ const userSchema = new Schema<UserDocument>(
     currentWorkspace: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Workspace",
+    },
+    systemRole: {
+      type: String,
+      enum: Object.values(SystemRoles),
+      default: SystemRoles.USER,
     },
     isActive: { type: Boolean, default: true },
     lastLogin: { type: Date, default: null },

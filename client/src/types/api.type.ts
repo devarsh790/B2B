@@ -10,6 +10,7 @@ export type LoginResponseType = {
   user: {
     _id: string;
     currentWorkspace: string;
+    systemRole?: SystemRoleType;
   };
 };
 
@@ -19,14 +20,17 @@ export type registerType = {
   password: string;
 };
 
+export type SystemRoleType = "SUPER_ADMIN" | "ADMIN" | "USER";
+
 // USER TYPE
 export type UserType = {
   _id: string;
   name: string;
   email: string;
   profilePicture: string | null;
-  isActive: true;
-  lastLogin: null;
+  systemRole?: SystemRoleType;
+  isActive: boolean;
+  lastLogin: Date | null;
   createdAt: Date;
   updatedAt: Date;
   currentWorkspace: {

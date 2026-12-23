@@ -14,6 +14,10 @@ const AuthRoute = () => {
 
   if (!user) return <Outlet />;
 
+  if (user.systemRole === "SUPER_ADMIN") {
+    return <Navigate to="/super-admin" replace />;
+  }
+
   return <Navigate to={`workspace/${user.currentWorkspace?._id}`} replace />;
 };
 

@@ -2,9 +2,9 @@ import { ErrorCodeEnum } from "../enums/error-code.enum";
 import { Roles } from "../enums/role.enum";
 import MemberModel from "../models/member.model";
 import RoleModel from "../models/roles-permission.model";
+import UserModel from "../models/user.model";
 import WorkspaceModel from "../models/workspace.model";
 import {
-  BadRequestException,
   NotFoundException,
   UnauthorizedException,
 } from "../utils/appError";
@@ -49,10 +49,17 @@ export const joinWorkspaceByInviteService = async (
   const existingMember = await MemberModel.findOne({
     userId,
     workspaceId: workspace._id,
-  }).exec();
+  })
+    .populate("role")
+    .exec();
 
   if (existingMember) {
-    throw new BadRequestException("You are already a member of this workspace");
+    const existingRole = (existingMember.role as any)?.name || Roles.MEMBER;
+    return {
+      workspaceId: workspace._id,
+      role: existingRole,
+      alreadyMember: true,
+    };
   }
 
   const role = await RoleModel.findOne({ name: Roles.MEMBER });
@@ -69,5 +76,9 @@ export const joinWorkspaceByInviteService = async (
   });
   await newMember.save();
 
-  return { workspaceId: workspace._id, role: role.name };
+  await UserModel.findByIdAndUpdate(userId, {
+    currentWorkspace: workspace._id,
+  });
+
+  return { workspaceId: workspace._id, role: role.name, alreadyMember: false };
 };

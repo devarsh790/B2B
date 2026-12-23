@@ -6,6 +6,7 @@ import {
   Users,
   CheckCircle,
   LayoutDashboard,
+  Calendar,
 } from "lucide-react";
 import {
   SidebarGroup,
@@ -46,6 +47,11 @@ export function NavMain() {
       title: "Tasks",
       url: `/workspace/${workspaceId}/tasks`,
       icon: CheckCircle,
+    },
+    {
+      title: "Meetings",
+      url: `/workspace/${workspaceId}/meetings`,
+      icon: Calendar,
     },
     {
       title: "Members",

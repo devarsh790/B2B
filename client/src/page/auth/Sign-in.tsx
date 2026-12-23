@@ -58,9 +58,14 @@ const SignIn = () => {
     mutate(values, {
       onSuccess: (data) => {
         const user = data.user;
-        console.log(user);
         const decodedUrl = returnUrl ? decodeURIComponent(returnUrl) : null;
-        navigate(decodedUrl || `/workspace/${user.currentWorkspace}`);
+        if (decodedUrl) {
+          navigate(decodedUrl);
+        } else if (user.systemRole === "SUPER_ADMIN") {
+          navigate("/super-admin");
+        } else {
+          navigate(`/workspace/${user.currentWorkspace}`);
+        }
       },
       onError: (error) => {
         toast({

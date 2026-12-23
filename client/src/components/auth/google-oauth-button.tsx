@@ -1,17 +1,36 @@
+import { useQuery } from "@tanstack/react-query";
 import { baseURL } from "@/lib/base-url";
+import { getGooglePublicStatusFn } from "@/lib/super-admin-api";
 import { Button } from "../ui/button";
 
 const GoogleOauthButton = (props: { label: string }) => {
   const { label } = props;
 
+  const { data } = useQuery({
+    queryKey: ["googlePublicStatus"],
+    queryFn: getGooglePublicStatusFn,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const isEnabled = data?.isEnabled ?? true;
+
   const handleClick = () => {
+    if (!isEnabled) return;
     window.location.href = `${baseURL}/auth/google`;
   };
+
   return (
     <Button
       onClick={handleClick}
       variant="outline"
       type="button"
+      disabled={!isEnabled}
+      title={
+        !isEnabled
+          ? "Google OAuth is currently disabled by administrator"
+          : undefined
+      }
       className="w-full"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -20,7 +39,7 @@ const GoogleOauthButton = (props: { label: string }) => {
           fill="currentColor"
         />
       </svg>
-      {label} with Google
+      {isEnabled ? `${label} with Google` : "Google Sign-In Disabled"}
     </Button>
   );
 };

@@ -11,6 +11,9 @@ import {
 } from "../utils/appError";
 import MemberModel from "../models/member.model";
 import { ProviderEnum } from "../enums/account-provider.enum";
+import { SystemRoles } from "../enums/role.enum";
+import SystemSettingsModel from "../models/system-settings.model";
+import { logActivity } from "./activity-log.service";
 
 export const loginOrCreateAccountService = async (data: {
   provider: string;
@@ -71,6 +74,13 @@ export const loginOrCreateAccountService = async (data: {
 
       user.currentWorkspace = workspace._id as mongoose.Types.ObjectId;
       await user.save({ session });
+    } else if (!user.isActive) {
+      throw new UnauthorizedException(
+        "Your account has been deactivated. Please contact an administrator."
+      );
+    } else {
+      user.lastLogin = new Date();
+      await user.save({ session });
     }
     await session.commitTransaction();
     session.endSession();
@@ -91,6 +101,13 @@ export const registerUserService = async (body: {
   name: string;
   password: string;
 }) => {
+  const settings = await SystemSettingsModel.findOne();
+  if (settings && settings.allowUserRegistration === false) {
+    throw new BadRequestException(
+      "New user registration is currently disabled by administrator."
+    );
+  }
+
   const { email, name, password } = body;
   const session = await mongoose.startSession();
 
@@ -179,9 +196,29 @@ export const verifyUserService = async ({
     throw new NotFoundException("User not found for the given account");
   }
 
+  if (!user.isActive) {
+    throw new UnauthorizedException(
+      "Your account has been deactivated. Please contact an administrator."
+    );
+  }
+
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
     throw new UnauthorizedException("Invalid email or password");
+  }
+
+  user.lastLogin = new Date();
+  await user.save();
+
+  if (user.systemRole === SystemRoles.SUPER_ADMIN) {
+    await logActivity({
+      action: "SUPER_ADMIN_LOGIN",
+      actorId: String(user._id),
+      actorEmail: user.email,
+      targetType: "AUTH",
+      targetId: String(user._id),
+      description: `Super Admin ${user.email} signed in.`,
+    });
   }
 
   return user.omitPassword();

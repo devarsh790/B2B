@@ -6,6 +6,14 @@ export const Roles = {
 
 export type RoleType = keyof typeof Roles;
 
+export const SystemRoles = {
+  SUPER_ADMIN: "SUPER_ADMIN",
+  ADMIN: "ADMIN",
+  USER: "USER",
+} as const;
+
+export type SystemRoleType = keyof typeof SystemRoles;
+
 export const Permissions = {
   CREATE_WORKSPACE: "CREATE_WORKSPACE",
   DELETE_WORKSPACE: "DELETE_WORKSPACE",

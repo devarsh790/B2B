@@ -40,6 +40,11 @@ const InviteUser = () => {
         queryClient.resetQueries({
           queryKey: ["userWorkspaces"],
         });
+        toast({
+          title: "Success",
+          description: data.message,
+          variant: "success",
+        });
         navigate(`/workspace/${data.workspaceId}`);
       },
       onError: (error) => {

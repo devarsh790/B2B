@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { EllipsisIcon, Loader, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { EllipsisIcon, Loader, LogOut, ShieldCheck } from "lucide-react";
 import {
   Sidebar,
   SidebarHeader,
@@ -34,6 +34,7 @@ import { useAuthContext } from "@/context/auth-provider";
 
 const Asidebar = () => {
   const { isLoading, user } = useAuthContext();
+  const navigate = useNavigate();
 
   const { open } = useSidebar();
   const workspaceId = useWorkspaceId();
@@ -104,7 +105,16 @@ const Asidebar = () => {
                     align="start"
                     sideOffset={4}
                   >
-                    <DropdownMenuGroup></DropdownMenuGroup>
+                    <DropdownMenuGroup>
+                      {user?.systemRole === "SUPER_ADMIN" && (
+                        <DropdownMenuItem
+                          onClick={() => navigate("/super-admin")}
+                        >
+                          <ShieldCheck />
+                          Super Admin Panel
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => setIsOpen(true)}>
                       <LogOut />
